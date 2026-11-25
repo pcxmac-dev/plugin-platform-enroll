@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "plugin-platform-enroll"
+version = "0.1.0"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
+description = "Enrollment for Liminal's platform: Droplets and web VMs enroll with this machine through an SSH endpoint in a container, with single-use passwords, their own keys, and WireGuard peers as a grant apart."
+readme = "README.md"
+requires-python = ">=3.10"
+# the library it plugs into (the machine kind, plugin API 2.2, the Login interface, who asks: liminal_libs.apps.asking;
+# MODE and held_login since 1.86.0)
+dependencies = ["liminal-libs>=1.86.0"]
+
+[project.optional-dependencies]
+dev = ["pytest>=8"]
+
+[project.entry-points."liminal.providers"]
+enroll = "plugin_platform_enroll"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.setuptools.package-data]
+plugin_platform_enroll = ["image/*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

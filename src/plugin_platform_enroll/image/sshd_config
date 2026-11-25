@@ -1,0 +1,62 @@
+# The enrollment endpoint's sshd (plugin-platform-enroll). Two accounts and nothing else; no shell, no TTY, no
+# forwarding of any kind for either; every session is its ForceCommand.
+Port 22
+HostKey /etc/ssh/keys/ssh_host_ed25519_key
+HostKeyAlgorithms ssh-ed25519
+PidFile /run/sshd.pid
+LogLevel VERBOSE
+UsePAM no
+PermitRootLogin no
+AllowUsers enroll channel
+StrictModes yes
+
+# By default no way in at all: no password, no keys file. Each account's Match below opens its one way.
+PasswordAuthentication no
+KbdInteractiveAuthentication no
+PermitEmptyPasswords no
+PubkeyAuthentication no
+AuthorizedKeysFile none
+
+DisableForwarding yes
+AllowTcpForwarding no
+AllowAgentForwarding no
+AllowStreamLocalForwarding no
+X11Forwarding no
+PermitTunnel no
+GatewayPorts no
+PermitTTY no
+PermitUserRC no
+PermitUserEnvironment no
+PermitListen none
+PermitOpen none
+
+MaxAuthTries 2
+MaxSessions 1
+MaxStartups 4:50:16
+LoginGraceTime 20
+ClientAliveInterval 15
+ClientAliveCountMax 2
+PrintMotd no
+PrintLastLog no
+Banner none
+
+ForceCommand /usr/local/bin/enroll-gate refuse
+
+# The enrollment: in with no password (sshd's "none" method: an account with an empty password, allowed for it
+# alone), only to run the enrollment, which reads one line (the account, the one-time password, the public key) and
+# asks the broker. The password is checked there, never by sshd.
+Match User enroll
+    PasswordAuthentication yes
+    PermitEmptyPasswords yes
+    ForceCommand /usr/local/bin/enroll-gate enroll
+
+# The enrolled channel: in with an enrolled key alone (the broker's live keys, asked at every login, so a key removed
+# on the page opens nothing from then on), only to run the channel, which knows which key came in from sshd's own
+# record of it (ExposeAuthInfo), never from what the client says.
+Match User channel
+    PubkeyAuthentication yes
+    AuthenticationMethods publickey
+    AuthorizedKeysCommand /usr/local/bin/enroll-gate keys %u
+    AuthorizedKeysCommandUser enrollkeys
+    ExposeAuthInfo yes
+    ForceCommand /usr/local/bin/enroll-gate channel
