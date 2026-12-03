@@ -7,6 +7,8 @@ name = "plugin-platform-enroll"
 version = "0.1.0"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
 description = "Enrollment for Liminal's platform: Droplets and web VMs enroll with this machine through an SSH endpoint in a container, with single-use passwords, their own keys, and WireGuard peers as a grant apart."
 readme = "README.md"
+# licence: 0BSD (LICENSE; what it and the software it uses ask, LICENSE.md). Not declared here as
+# license = "0BSD" (PEP 639) yet: that needs setuptools >= 77, and this build asks for setuptools>=68
 requires-python = ">=3.10"
 # the library it plugs into (the machine kind, plugin API 2.2, the Login interface, who asks: liminal_libs.apps.asking;
 # MODE and held_login since 1.86.0)
