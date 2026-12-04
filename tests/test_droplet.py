@@ -216,3 +216,19 @@ def test_the_endpoint_must_be_ready_for_a_droplets_user_data(plugin, login):
     login.save("ENROLL_ISSUERS", "digitalocean")
     with asking.asking("digitalocean"), pytest.raises(Refusal, match="not ready"):
         plugin.droplet_user_data("web1")
+
+
+def test_the_agent_says_its_words_stamped_when_given_no_log(tmp_path, capsys):
+    """The log-timestamps review (M3): main's own default log is the stamped one (`log or _said`): a run that stops
+    at once (no configuration) says why in the logs' form."""
+    import os
+    import re
+
+    from plugin_platform_enroll import agent
+
+    code = agent.main(str(tmp_path / "nothing here"), run=lambda *a, **k: (1, "", ""), key=str(tmp_path / "k"),
+                      ssh_config=str(tmp_path / "c"), wg_key=str(tmp_path / "w"))
+    lines = capsys.readouterr().out.strip().splitlines()
+    assert code != 0 and lines
+    assert all(re.match(rf"\d{{4}}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{{6}}[+-]\d\d:\d\d \[pid {os.getpid()} liminal-enroll\] "
+                        r"liminal-enroll: ", one) for one in lines), lines
