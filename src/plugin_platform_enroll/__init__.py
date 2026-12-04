@@ -50,7 +50,7 @@ from . import wireguard as wg
 from .apis import APIS
 from .ledger import Ledger, LedgerRefused, Spent
 
-__version__ = "0.1.0"
+__version__ = "0.1.1"
 
 PUBLIC_HOST = "ENROLL_PUBLIC_HOST"
 BASE_DIGEST = "ENROLL_BASE_DIGEST"

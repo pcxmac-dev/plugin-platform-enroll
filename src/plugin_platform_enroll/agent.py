@@ -119,10 +119,20 @@ def _forget(path: str) -> None:
         pass
 
 
+def _said(words: str) -> None:
+    """A line of the agent's into cloud-init's output, in the logs' form (liminal-libs 1.115.0's, written here with
+    the standard library alone: the Droplet has no liminal-libs): local time with microseconds and its offset, the
+    pid, `liminal-enroll`."""
+    from datetime import datetime
+
+    stamp = datetime.now().astimezone().isoformat(timespec="microseconds")
+    print(f"{stamp} [pid {os.getpid()} liminal-enroll] liminal-enroll: {words}", flush=True)
+
+
 def main(folder: str = FOLDER, run=None, key: str = KEY, ssh_config: str = SSH_CONFIG, wg_key: str = WG_KEY,
          which=shutil.which, log=None) -> int:
     run = run or _run
-    log = log or (lambda words: print(f"liminal-enroll: {words}", flush=True))
+    log = log or _said
     try:
         conf = read_conf(folder)
         host, port, account = conf["host"], conf["port"], conf["account"]

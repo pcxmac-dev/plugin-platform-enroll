@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "plugin-platform-enroll"
-version = "0.1.0"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
+version = "0.1.1"  # the plugin's own release (CHANGELOG.md); the platform shows it on the plugin's page
 description = "Enrollment for Liminal's platform: Droplets and web VMs enroll with this machine through an SSH endpoint in a container, with single-use passwords, their own keys, and WireGuard peers as a grant apart."
 readme = "README.md"
 # licence: 0BSD (LICENSE; what it and the software it uses ask, LICENSE.md). Not declared here as

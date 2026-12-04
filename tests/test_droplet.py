@@ -126,6 +126,20 @@ def user_data_for(plugin, login, **kw) -> dict:
         return plugin.droplet_user_data("web1", **kw)
 
 
+def test_the_agents_own_lines_are_stamped_in_the_logs_form(capsys):
+    """0.1.1: the agent's lines in cloud-init's output start with local time to the microsecond, its offset, the pid
+    and liminal-enroll (the logs' standard form, written with the standard library alone)."""
+    import os
+    import re
+
+    from plugin_platform_enroll import agent
+
+    agent._said("enrolled")
+    line = capsys.readouterr().out.strip()
+    assert re.fullmatch(rf"\d{{4}}-\d\d-\d\dT\d\d:\d\d:\d\d\.\d{{6}}[+-]\d\d:\d\d \[pid {os.getpid()} liminal-enroll\] "
+                        r"liminal-enroll: enrolled", line)
+
+
 def test_a_droplet_enrolls_end_to_end_on_stand_ins(plugin, login, token, tmp_path):
     made = user_data_for(plugin, login)
     d = Droplet(tmp_path, made["user_data"], lambda req: plugin.broker(token, req))
